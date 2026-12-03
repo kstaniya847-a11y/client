@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BriefReady
 
-## Getting Started
+BriefReady converts incomplete client project requests into structured, editable briefs. The application separates confirmed requirements, unclear language, missing information, and prioritized client questions.
 
-First, run the development server:
+## Stack
 
-```bash
+- Next.js App Router, React, TypeScript, Tailwind CSS
+- Lucide React icons
+- Python FastAPI + Pydantic
+- Rule-based fallback analysis; no client requests are persisted
+
+## Run locally
+
+Terminal 1 — frontend:
+
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Terminal 2 — backend:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+python -m pip install -r backend/requirements.txt
+python -m uvicorn backend.main:app --reload --port 8000
+```
 
-## Learn More
+API documentation is at http://localhost:8000/docs.
 
-To learn more about Next.js, take a look at the following resources:
+## Configuration
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Copy `.env.example` to `.env.local` for frontend configuration. Backend secrets must remain server-side environment variables and must never use a `NEXT_PUBLIC_` prefix.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `NEXT_PUBLIC_API_URL`: frontend API base URL (default: `http://localhost:8000`)
+- `LLM_API_KEY`: optional server-side key for future/provider-configurable LLM integration
+- `LLM_PROVIDER`: optional provider identifier
 
-## Deploy on Vercel
+## Analysis safety
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Confirmed findings include evidence quoted from the original request. Vague expressions are separated from facts. Unknown brief fields use `To be confirmed`. AI-assisted or rule-based findings require human review and are not represented as guaranteed interpretations.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Verify
+
+```powershell
+npm run build
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Then test `GET http://localhost:8000/health` and `POST http://localhost:8000/api/analyze` with a JSON body containing `text`.
